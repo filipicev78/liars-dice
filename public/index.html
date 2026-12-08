@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5fa">
+  <meta name="description" content="A private table for online multiplayer Liar’s Dice. Create a room and invite friends with a code.">
+  <title>Liar’s Dice</title>
+  <link rel="icon" href="/dice.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site-head shell">
+    <span class="brand"><img src="/dice.svg" alt="" width="29" height="29"> Liar’s Dice</span>
+    <button type="button" id="rules-button" class="link-button" aria-haspopup="dialog">How to play</button>
+  </header>
+  <main class="shell" id="app">
+    <div class="landing">
+      <section class="cover" aria-labelledby="title">
+        <h1 id="title">LIAR’S<br>DICE<span>.</span></h1>
+        <div class="cover-dice" aria-hidden="true"></div>
+        <div class="cover-caption">A bluffing game for 2–6 players</div>
+      </section>
+      <section class="entry" aria-labelledby="entry-title">
+        <h2 id="entry-title">Take a seat.</h2>
+        <p class="muted">Start a private table or join a friend with a room code.</p>
+        <form id="entry-form">
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" maxlength="20" autocomplete="nickname" placeholder="Enter a name" required>
+          <button class="primary" id="create" name="intent" value="create" type="submit" formnovalidate>Create a room</button>
+          <div class="divider"><span>or join a friend</span></div>
+          <label for="code">Room code</label>
+          <div class="join-row">
+            <input id="code" name="code" type="text" maxlength="6" pattern="[A-Za-z2-9]{6}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="6 characters" required>
+            <button class="secondary" id="join" name="intent" value="join" type="submit">Join room</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <section class="primer" aria-label="The basics">
+      <div><h2>Roll in secret</h2><p>Only you can see your dice.</p></div>
+      <div><h2>Read the table</h2><p>Bid on what everyone rolled together.</p></div>
+      <div><h2>Call the bluff</h2><p>Challenge a bid to reveal every die.</p></div>
+    </section>
+  </main>
+  <p class="shell message" id="feedback" role="status" aria-live="polite"></p>
+  <footer class="shell site-foot"><span>Private rooms. No accounts.</span><button type="button" class="link-button" id="footer-rules">View rule sets</button></footer>
+  <dialog id="rules-dialog" aria-labelledby="rules-title">
+    <div class="dialog-head">
+      <h2 id="rules-title">How to play</h2>
+      <form method="dialog"><button class="secondary" autofocus>Close</button></form>
+    </div>
+    <p>Roll in secret. A bid claims there are <strong>at least</strong> that many dice showing a face across the whole table. The next player raises or calls Liar.</p>
+    <p>A raise increases the quantity or keeps the quantity and raises the face. If a Liar call catches a bluff, the bidder loses a die. If the bid holds, the caller loses a die. The last player with dice wins.</p>
+    <dl class="rule-list">
+      <div><dt>Standard</dt><dd>Five dice each. Only the face bid counts.</dd></div>
+      <div><dt>Wild Ones</dt><dd>Five dice each. Ones count toward every face. Opening bids use faces 2–6. Switching to ones needs at least half the last quantity, rounded up. Switching back needs double the last quantity plus one.</dd></div>
+      <div><dt>Quick Play</dt><dd>Three dice each with Exact calls enabled. An Exact call claims the count is exactly the bid. Win back one die up to your starting count if right, or lose one if wrong.</dd></div>
+      <div><dt>Custom</dt><dd>Choose two to six starting dice and toggle Wild Ones and Exact calls.</dd></div>
+    </dl>
+    <p class="muted">The opening seat is random. After a Liar call, the player who lost a die opens the next round. After an Exact call, the caller opens. If the opener was eliminated, the next remaining player opens.</p>
+  </dialog>
+  <noscript><p class="shell">Enable JavaScript to create or join a room.</p></noscript>
+</body>
+</html>
