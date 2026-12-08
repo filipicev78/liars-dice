@@ -152,7 +152,7 @@ async function api(request, response, pathname) {
     play(room, person, data);
     broadcast(room);
   }
-  json(response, 200, {});
+  json(response, 200, data.action === 'settings' ? { state: snapshot(room, person) } : {});
 }
 
 const server = createServer(async (request, response) => {

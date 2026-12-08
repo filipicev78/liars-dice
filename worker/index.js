@@ -135,7 +135,8 @@ async function api(request, db, path) {
     } else {
       play(room, person, input);
     }
-    return { data: {}, changed: true, extend: true };
+    const data = input.action === 'settings' ? { state: snapshot(room, person) } : {};
+    return { data, changed: true, extend: true };
   });
   return json(data);
 }

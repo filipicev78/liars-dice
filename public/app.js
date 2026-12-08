@@ -82,6 +82,7 @@ function actionPath({ code }, endpoint) {
 }
 
 function receive(next) {
+  if (game && next.version < game.version) return;
   const previouslyConnected = connected;
   if (!connected) status();
   connected = true;
@@ -365,10 +366,11 @@ async function sendAction(action, data = {}) {
   status();
   const credentials = session;
   try {
-    await request(actionPath(credentials, 'actions'), { action, version: game.version, ...data }, credentials);
+    const result = await request(actionPath(credentials, 'actions'), { action, version: game.version, ...data }, credentials);
     if (action === 'leave' && session === credentials) exitRoom('You left the table.');
     if (action === 'settings' && session === credentials) {
       settingsDraft = null;
+      if (result.state) receive(result.state);
       render();
       status('Table rules saved.');
     }
