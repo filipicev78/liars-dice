@@ -81,6 +81,26 @@ function actionPath({ code }, endpoint) {
   return `/api/rooms/${code}/${endpoint}`;
 }
 
+function receive(next) {
+  const previouslyConnected = connected;
+  if (!connected) status();
+  connected = true;
+  if (!previouslyConnected || JSON.stringify(game) !== JSON.stringify(next)) update(next);
+}
+
+function wait(milliseconds, signal) {
+  if (signal.aborted) return Promise.resolve();
+  return new Promise(resolve => {
+    function finish() {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    }
+    const timer = setTimeout(finish, milliseconds);
+    signal.addEventListener('abort', finish, { once: true });
+  });
+}
+
 async function connect(credentials) {
   connection?.abort();
   const controller = new AbortController();
@@ -97,6 +117,12 @@ async function connect(credentials) {
         return;
       }
       if (!response.ok) throw new Error('Connection unavailable.');
+      if (response.headers.get('content-type')?.startsWith('application/json')) {
+        receive(await response.json());
+        delay = 400;
+        await wait(document.hidden ? 6_000 : 1_000, controller.signal);
+        continue;
+      }
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = '';
       while (!controller.signal.aborted) {
@@ -117,9 +143,7 @@ async function connect(credentials) {
           }
           if (!event.startsWith('data: ')) continue;
           delay = 400;
-          if (!connected) status();
-          connected = true;
-          update(JSON.parse(event.slice(6)));
+          receive(JSON.parse(event.slice(6)));
         }
       }
     } catch {
@@ -129,7 +153,7 @@ async function connect(credentials) {
     connected = false;
     if (game) render();
     status('Reconnecting to your table…', true);
-    await new Promise(resolve => setTimeout(resolve, delay));
+    await wait(delay, controller.signal);
     delay = Math.min(delay * 2, 5000);
   }
 }

@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomBelow } from './random.js';
 import { canBid, matches, presets } from './public/rules.js';
 
 export function requireGame(condition, message, status = 400) {
@@ -9,7 +9,7 @@ export function player(name) {
   name = typeof name === 'string' ? name.trim() : '';
   requireGame(name.length >= 1 && name.length <= 20 && !/[\p{C}\p{Zl}\p{Zp}]/u.test(name),
     'Enter a name between 1 and 20 characters.');
-  return { id: randomUUID(), token: randomUUID(), name, dice: [], count: 0, online: false };
+  return { id: crypto.randomUUID(), token: crypto.randomUUID(), name, dice: [], count: 0, online: false };
 }
 
 export function rulesFor({ preset, dice, wild, exact }) {
@@ -26,6 +26,15 @@ export function newRoom(code, host) {
     phase: 'lobby', round: 0, turn: null, bid: null, history: [],
     reveal: null, winner: null, notice: '', version: 0,
   };
+}
+
+export function joinRoom(room, person) {
+  requireGame(room, 'Room not found. Check the six-character code.', 404);
+  requireGame(room.phase === 'lobby', 'That game has already started.', 409);
+  requireGame(room.players.length < 6, 'That table is full.', 409);
+  requireGame(!room.players.some(member => member.name.toLowerCase() === person.name.toLowerCase()),
+    'That name is taken at this table.');
+  room.players.push(person);
 }
 
 function nextAlive(room, id) {
@@ -45,7 +54,7 @@ function roll(room, opener) {
   room.reveal = null;
   room.history = [];
   for (const person of room.players) {
-    person.dice = Array.from({ length: person.count }, () => randomInt(1, 7));
+    person.dice = Array.from({ length: person.count }, () => randomBelow(6) + 1);
   }
 }
 
@@ -89,7 +98,7 @@ export function play(room, person, data) {
       requireGame(room.players.length >= 2 && room.players.every(member => member.online),
         'At least two players must be at the table, and everyone must be connected.', 409);
       for (const member of room.players) member.count = room.rules.dice;
-      roll(room, room.players[randomInt(room.players.length)].id);
+      roll(room, room.players[randomBelow(room.players.length)].id);
       break;
     case 'bid': {
       requireTurn(room, person, data);

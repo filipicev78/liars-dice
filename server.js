@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
-import { newRoom, play, player, removePlayer, requireGame, snapshot } from './game.js';
+import { joinRoom, newRoom, play, player, removePlayer, requireGame, snapshot } from './game.js';
 
 const rooms = new Map();
 const streams = new Map();
@@ -117,12 +117,7 @@ async function api(request, response, pathname) {
     } else {
       const code = typeof data.code === 'string' ? data.code.trim().toUpperCase() : '';
       room = rooms.get(code);
-      requireGame(room, 'Room not found. Check the six-character code.', 404);
-      requireGame(room.phase === 'lobby', 'That game has already started.', 409);
-      requireGame(room.players.length < 6, 'That table is full.', 409);
-      requireGame(!room.players.some(member => member.name.toLowerCase() === person.name.toLowerCase()),
-        'That name is taken at this table.');
-      room.players.push(person);
+      joinRoom(room, person);
       broadcast(room);
     }
     room.updated = Date.now();

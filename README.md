@@ -2,6 +2,10 @@
 
 A browser game for 2–6 players. Create a private table, share the six-character code, and bluff your way to the last die. Each player's roll stays private until a call reveals the table.
 
+## Play online
+
+Open [Liar’s Dice](https://liars-dice.shortbard6.chatgpt.site), create a room, and share the code with your friends. Everyone opens the same link. The hosted game keeps rooms in Cloudflare D1 and expires them after two hours without a room action.
+
 ## Run locally
 
 Requires Node.js 20 or later. From the repository directory:
@@ -34,3 +38,5 @@ The opening player is chosen at random. After a Liar call, the player who lost a
 ```sh
 npm test
 ```
+
+Build the hosted Worker with `npm ci` and `npm run build:site`. The Sites deployment binds a D1 database named `DB` and applies the SQL migration in `drizzle/`.
